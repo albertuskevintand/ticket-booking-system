@@ -5,6 +5,69 @@
 #include <math.h>
 #include "booking.h"
 
+Kereta listKereta[5] = {
+    {
+        .trainId       = "KA101",
+        .trainName     = "Argo Bromo Anggrek",
+        .origin        = "Gambir",
+        .destination   = "Surabaya Pasarturi",
+        .departureTime = "08:20",
+        .departDate    = "2026-12-20",
+        .trainclass    = "Eksekutif",
+        .price         = 650000,
+        .availableseat = 100
+    },
+    {
+        .trainId       = "KA102",
+        .trainName     = "Gajayana",
+        .origin        = "Gambir",
+        .destination   = "Malang",
+        .departureTime = "18:40",
+        .departDate    = "2026-12-20",
+        .trainclass    = "Eksekutif",
+        .price         = 720000,
+        .availableseat = 100
+    },
+    {
+        .trainId       = "KA103",
+        .trainName     = "Matarmaja",
+        .origin        = "Pasar Senen",
+        .destination   = "Malang",
+        .departureTime = "10:15",
+        .departDate    = "2026-12-21",
+        .trainclass    = "Ekonomi",
+        .price         = 245000,
+        .availableseat = 100
+    },
+    {
+        .trainId       = "KA104",
+        .trainName     = "Malioboro Ekspres",
+        .origin        = "Malang",
+        .destination   = "Yogyakarta",
+        .departureTime = "08:00",
+        .departDate    = "2026-12-22",
+        .trainclass    = "Bisnis",
+        .price         = 300000,
+        .availableseat = 100
+    },
+    {
+        .trainId       = "KA105",
+        .trainName     = "Penataran",
+        .origin        = "Surabaya Kota",
+        .destination   = "Malang",
+        .departureTime = "09:30",
+        .departDate    = "2026-12-23",
+        .trainclass    = "Ekonomi",
+        .price         = 15000,
+        .availableseat = 100
+    }
+};
+
+const int adminFee = 10000;
+int trainCount = 5;
+Booking Bookings[3];
+int bookingCount = 0;
+
 // Source - https://stackoverflow.com/a/36253316
 // Posted by nbro
 // Retrieved 2026-12-04, License - CC BY-SA 3.0
@@ -37,3 +100,4 @@ void showTrains(){
 
     printf("+----------+--------------------+---------------+--------------------+-----------+------------------+----------+------+\n");
 }
+
