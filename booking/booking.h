@@ -14,4 +14,19 @@ typedef struct kereta{
     int availableseat;
 }Kereta;
 
+typedef struct booking{
+    char bookingCode[10];
+    char passangerName[50];
+    char trainId[10];
+    int selectedRow;
+    int selectedCol;
+    int passangerType;
+    int totalPrice;
+}Booking;
+
+const int adminFee;
+Kereta listKereta[5];
+int trainCount = 0;
+Booking Bookings[3];
+int bookingCount = 0;
 #endif
