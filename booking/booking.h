@@ -28,8 +28,9 @@ typedef struct booking{
 extern Kereta listKereta[5];
 extern int trainCount;
 extern const int adminFee;
-extern Booking Bookings[3];
+extern Booking Bookings[100];
 extern int bookingCount;
 
 void tampilkanKereta(void);
+void clear(void);
 #endif

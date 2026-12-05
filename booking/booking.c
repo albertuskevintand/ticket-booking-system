@@ -65,14 +65,14 @@ Kereta listKereta[5] = {
 
 const int adminFee = 10000;
 int trainCount = 5;
-Booking Bookings[3];
+Booking Bookings[100];
 int bookingCount = 0;
 
 // Source - https://stackoverflow.com/a/36253316
 // Posted by nbro
 // Retrieved 2026-12-04, License - CC BY-SA 3.0
 
-void clear(){
+void clear(void){
     #if defined(__linux__) || defined(__unix__) || defined(__APPLE__)
         system("clear");
     #endif
@@ -100,4 +100,52 @@ void showTrains(){
 
     printf("+----------+--------------------+---------------+--------------------+-----------+------------------+----------+------+\n");
 }
+//booking kereta
+void bookTicket (){
+    ulangInput:
+        //menampilkan list kereta
+        showTrains();
+        //booking system
+        printf("\n\n==========================\n");
+        printf("| %12s %26s\n", "Booking", "|");
+        printf("==========================\n");
+        printf("Masukan ID Kereta yang akan di booking: ");
+        char getId[10];
+        scanf("%9s", getId);
+        int c;
+        while((c = getchar()) != '\n' && c != EOF); //delete buffer
+        int idx= -1;
+        //linear search
+        for(int i =0; i < trainCount;i++){
+            int x = 0;
+            x = strcmp(getId, listKereta[i].trainId);
+            if(x != 0){
+                continue;
+            }
+            idx = i;
+        }
 
+        if(idx == -1){
+            printf("ID Kereta tidak ditemukan !\n");
+            printf("Tekan enter untuk mencoba lagi...");
+            getchar();
+            goto ulangInput;
+        }
+        Kereta *k = &listKereta[idx];
+        printf("Kereta yang dipilih : %s - %s\n", k->trainId, k->trainName);
+
+        char konfirmasi;
+        printf("Konfirmasi pilihan (y/n)? ");
+        scanf("%c", &konfirmasi);
+        while((c = getchar()) != '\n' && c != EOF);
+        if(konfirmasi != 'y'){
+            goto ulangInput;
+        }
+    //input data booking 
+    data:
+        printf("Masukan nama lengkap: ");
+        char namaLengkap[50];
+        scanf("%49[^\n]", namaLengkap);
+        
+
+}

@@ -1,0 +1,203 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <stdbool.h>
+#include <string.h>
+#include <math.h>
+
+/* 1. VARIABEL */
+typedef struct kereta{
+    char trainId[10];
+    char trainName[50];
+    char origin[50];
+    char destination[50];
+    char departureTime[20];
+    char departDate[20];
+    char trainclass[15];
+    int price;
+    bool seats[25][4];
+    int availableseat;
+}Kereta;
+
+typedef struct booking{
+    char bookingCode[10];
+    char passangerName[50];
+    char trainId[10];
+    int selectedRow;
+    int selectedCol;
+    int passangerType;
+    int totalPrice;
+}Booking;
+
+Kereta listKereta[5] = {
+    {
+        .trainId       = "KA101",
+        .trainName     = "Argo Bromo Anggrek",
+        .origin        = "Gambir",
+        .destination   = "Surabaya Pasarturi",
+        .departureTime = "08:20",
+        .departDate    = "2026-12-20",
+        .trainclass    = "Eksekutif",
+        .price         = 650000,
+        .availableseat = 100
+    },
+    {
+        .trainId       = "KA102",
+        .trainName     = "Gajayana",
+        .origin        = "Gambir",
+        .destination   = "Malang",
+        .departureTime = "18:40",
+        .departDate    = "2026-12-20",
+        .trainclass    = "Eksekutif",
+        .price         = 720000,
+        .availableseat = 100
+    },
+    {
+        .trainId       = "KA103",
+        .trainName     = "Matarmaja",
+        .origin        = "Pasar Senen",
+        .destination   = "Malang",
+        .departureTime = "10:15",
+        .departDate    = "2026-12-21",
+        .trainclass    = "Ekonomi",
+        .price         = 245000,
+        .availableseat = 100
+    },
+    {
+        .trainId       = "KA104",
+        .trainName     = "Malioboro Ekspres",
+        .origin        = "Malang",
+        .destination   = "Yogyakarta",
+        .departureTime = "08:00",
+        .departDate    = "2026-12-22",
+        .trainclass    = "Bisnis",
+        .price         = 300000,
+        .availableseat = 100
+    },
+    {
+        .trainId       = "KA105",
+        .trainName     = "Penataran",
+        .origin        = "Surabaya Kota",
+        .destination   = "Malang",
+        .departureTime = "09:30",
+        .departDate    = "2026-12-23",
+        .trainclass    = "Ekonomi",
+        .price         = 15000,
+        .availableseat = 100
+    }
+};
+
+const int adminFee = 10000;
+int trainCount = 5;
+Booking Bookings[100];
+int bookingCount = 0;
+
+/*0. CLEAR FUNCTION*/
+// Source - https://stackoverflow.com/a/36253316
+// Posted by nbro
+// Retrieved 2026-12-04, License - CC BY-SA 3.0
+
+void clear(void){
+    #if defined(__linux__) || defined(__unix__) || defined(__APPLE__)
+        system("clear");
+    #endif
+
+    #if defined(_WIN32) || defined(_WIN64)
+        system("cls");
+    #endif
+}
+
+/*1. SHOW FUNCTION*/
+//untuk lihat list kereta
+void showTrains(){
+    clear();
+    printf("+----------+--------------------+---------------+--------------------+-----------+------------------+----------+------+\n");
+    printf("| %-8s | %-18s | %-13s | %-18s | %-9s | %-16s | %-8s | %-4s |\n",
+           "Train ID", "Nama Kereta", "Asal", "Tujuan", "Kelas", "Berangkat", "Harga", "Sisa");
+    printf("+----------+--------------------+---------------+--------------------+-----------+------------------+----------+------+\n");
+
+    for(int i = 0; i < trainCount; i++){
+        Kereta k = listKereta[i];
+        printf("| %-8s | %-18.18s | %-13.13s | %-18.18s | %-9s | %-10s %-5s | Rp%6d | %4d |\n",
+               k.trainId, k.trainName, k.origin, k.destination,
+               k.trainclass, k.departDate, k.departureTime, k.price, k.availableseat);
+    }
+
+    printf("+----------+--------------------+---------------+--------------------+-----------+------------------+----------+------+\n");
+}
+//booking kereta
+void bookTicket (){
+    ulangInput:
+        //menampilkan list kereta
+        showTrains();
+        //booking system
+        printf("\n\n==========================\n");
+        printf("| %12s %26s\n", "Booking", "|");
+        printf("==========================\n");
+        printf("Masukan ID Kereta yang akan di booking: ");
+        char getId[10];
+        scanf("%9s", getId);
+        int c;
+        while((c = getchar()) != '\n' && c != EOF); //delete buffer
+        int idx= -1;
+        //linear search
+        for(int i =0; i < trainCount;i++){
+            int x = 0;
+            x = strcmp(getId, listKereta[i].trainId);
+            if(x != 0){
+                continue;
+            }
+            idx = i;
+        }
+
+        if(idx == -1){
+            printf("ID Kereta tidak ditemukan !\n");
+            printf("Tekan enter untuk mencoba lagi...");
+            getchar();
+            goto ulangInput;
+        }
+        Kereta *k = &listKereta[idx];
+        printf("Kereta yang dipilih : %s - %s\n", k->trainId, k->trainName);
+
+        char konfirmasi;
+        printf("Konfirmasi pilihan (y/n)? ");
+        scanf("%c", &konfirmasi);
+        while((c = getchar()) != '\n' && c != EOF);
+        if(konfirmasi != 'y'){
+            goto ulangInput;
+        }
+    //input data booking 
+    data:
+        printf("Masukan nama lengkap: ");
+        char namaLengkap[50];
+        scanf("%49[^\n]", namaLengkap);
+        printf("Masukan Baris tempat duduk yang dipilih: ");
+        int row;
+        scanf("%d", &row);
+        printf("Masukan Kolom tempat duduk yang dipilih: ");
+        int col;
+        scanf("%d", &col);
+        printf("Pilih yang sesuai: ");
+        printf("1. Dewasa");
+		printf("2. Balita");
+		printf("3. Lansia");
+		int tipe;
+        scanf("%d", &tipe);
+        
+        int total;
+        
+        if(tipe==1){
+        	printf("Tarif Normal");
+        	total = k->price;
+		}else if(tipe==2){
+			printf("Gratis");
+			total = 0;
+		}else if(tipe==3){
+			printf("Diskon 10%%");
+			total = k->price*0.1;
+		}else("Error");
+
+}
+
+void availableSeatTrain(){
+    
+} 
