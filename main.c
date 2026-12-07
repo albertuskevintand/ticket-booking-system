@@ -14,7 +14,7 @@ typedef struct kereta{
     char departDate[20];
     char trainclass[15];
     int price;
-    bool seats[25][4];
+    bool seats[10][4];
     int availableseat;
 }Kereta;
 
@@ -38,7 +38,7 @@ Kereta listKereta[5] = {
         .departDate    = "2026-12-20",
         .trainclass    = "Eksekutif",
         .price         = 650000,
-        .availableseat = 100
+        .availableseat = 40
     },
     {
         .trainId       = "KA102",
@@ -49,7 +49,7 @@ Kereta listKereta[5] = {
         .departDate    = "2026-12-20",
         .trainclass    = "Eksekutif",
         .price         = 720000,
-        .availableseat = 100
+        .availableseat = 40
     },
     {
         .trainId       = "KA103",
@@ -60,7 +60,7 @@ Kereta listKereta[5] = {
         .departDate    = "2026-12-21",
         .trainclass    = "Ekonomi",
         .price         = 245000,
-        .availableseat = 100
+        .availableseat = 40
     },
     {
         .trainId       = "KA104",
@@ -71,7 +71,7 @@ Kereta listKereta[5] = {
         .departDate    = "2026-12-22",
         .trainclass    = "Bisnis",
         .price         = 300000,
-        .availableseat = 100
+        .availableseat = 40
     },
     {
         .trainId       = "KA105",
@@ -82,10 +82,12 @@ Kereta listKereta[5] = {
         .departDate    = "2026-12-23",
         .trainclass    = "Ekonomi",
         .price         = 15000,
-        .availableseat = 100
+        .availableseat = 40
     }
 };
 
+#define SEAT_ROWS 10
+#define SEAT_COLS 4
 const int adminFee = 10000;
 int trainCount = 5;
 Booking Bookings[100];
@@ -105,6 +107,24 @@ void clear(void){
         system("cls");
     #endif
 }
+
+
+void availableSeatTrain(int idx){
+    Kereta k = listKereta[idx];
+    printf("\nDenah kursi %s - %s\n", k.trainId, k.trainName);
+    printf("      1 2   3 4\n");
+    printf("    +-----------+\n");
+    for(int i = 0; i < SEAT_ROWS; i++){
+        printf(" %2d |", i + 1);              
+        for(int y = 0; y < SEAT_COLS; y++){
+            if(y == 2) printf("  ");
+            printf(" %c", k.seats[i][y] ? 'x' : 'o');
+        }
+        printf(" |\n");
+    }
+    printf("    +-----------+\n");
+    printf(" o = kosong, x = terisi, sisa %d kursi\n", k.availableseat);
+} 
 
 /*1. SHOW FUNCTION*/
 //untuk lihat list kereta
@@ -170,6 +190,7 @@ void bookTicket (){
         printf("Masukan nama lengkap: ");
         char namaLengkap[50];
         scanf("%49[^\n]", namaLengkap);
+        availableSeatTrain(idx);
         printf("Masukan Baris tempat duduk yang dipilih: ");
         int row;
         scanf("%d", &row);
@@ -198,6 +219,7 @@ void bookTicket (){
 
 }
 
-void availableSeatTrain(){
-    
-} 
+//main
+int main(){
+
+}
