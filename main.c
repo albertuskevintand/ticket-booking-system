@@ -190,7 +190,12 @@ void bookTicket (){
     data:
         printf("Masukan nama lengkap: ");
         char namaLengkap[50];
-        scanf("%49[^\n]", namaLengkap);
+        if(scanf("%49[^\n]", namaLengkap) != 1){ 
+            while((c = getchar()) != '\n' && c != EOF);
+            printf("Nama tidak boleh kosong!\n");
+            goto data;
+        }
+        while((c = getchar()) != '\n' && c != EOF);
         availableSeatTrain(idx);
     pilihTempatDuduk:
         printf("Masukan Baris tempat duduk yang dipilih: ");
@@ -265,6 +270,9 @@ void bookTicket (){
 
         printf("\nBooking berhasil! Kode booking: %s\n", b->bookingCode);
         printf("Total bayar: Rp%d\n", total);
+
+        printf("\nTekan Enter untuk kembali ke menu...\n");
+        getchar();
         
 }
 
