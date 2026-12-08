@@ -213,6 +213,7 @@ void bookTicket (){
             }
             goto pilihTempatDuduk;
         }
+    tipePenumpang:
         printf("Pilih yang sesuai: \n");
         printf("1. Dewasa\n");
 		printf("2. Balita\n");
@@ -221,7 +222,7 @@ void bookTicket (){
 		int tipe;
         scanf("%d", &tipe);
         
-        int total;
+        int total = 0;
         
         if(tipe==1){
         	printf("Tarif Normal");
@@ -232,8 +233,11 @@ void bookTicket (){
 		}else if(tipe==3){
 			printf("Diskon 10%%");
 			total = k->price*0.9;
-		}else("Error");
-
+		}else{
+            printf("Error");
+            goto tipePenumpang;
+        }
+        
 
         //memasukan data booking ke var Booking
         
