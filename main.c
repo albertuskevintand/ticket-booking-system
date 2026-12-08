@@ -219,27 +219,52 @@ void bookTicket (){
 		printf("2. Balita\n");
 		printf("3. Lansia\n");
         printf("Masukan tipe penumpang: ");
-		int tipe;
+		int tipe = -1;
         scanf("%d", &tipe);
-        
+        while((c = getchar()) != '\n' && c != EOF);
         int total = 0;
         
         if(tipe==1){
-        	printf("Tarif Normal");
+        	printf("Tarif Normal\n");
         	total = k->price;
 		}else if(tipe==2){
-			printf("Gratis");
+			printf("Gratis\n");
 			total = 0;
 		}else if(tipe==3){
-			printf("Diskon 10%%");
+			printf("Diskon 10%%\n");
 			total = k->price*0.9;
 		}else{
-            printf("Error");
+            printf("Error\n");
             goto tipePenumpang;
         }
-        
 
         //memasukan data booking ke var Booking
+        if(bookingCount >= 100){
+            printf("Kapasitas booking penuh!\n");
+            return;
+        }
+
+        int nomorMax = 0;                               
+        for(int i = 0; i < bookingCount; i++){
+            int nomor = atoi(Bookings[i].bookingCode + 3);  
+            if(nomor > nomorMax) nomorMax = nomor;
+        }
+
+        Booking *b = &Bookings[bookingCount];
+        snprintf(b->bookingCode, sizeof b->bookingCode, "BKG%03d", (nomorMax + 1) % 1000);
+        strcpy(b->passangerName, namaLengkap);
+        strcpy(b->trainId, k->trainId);
+        b->selectedRow = row;                           
+        b->selectedCol = col;
+        b->passangerType = tipe;
+        b->totalPrice = total;                          
+        bookingCount++;
+
+        k->seats[row][col] = true;                    
+        k->availableseat--;
+
+        printf("\nBooking berhasil! Kode booking: %s\n", b->bookingCode);
+        printf("Total bayar: Rp%d\n", total);
         
 }
 
