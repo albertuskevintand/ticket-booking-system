@@ -24,9 +24,13 @@ typedef struct booking{
     int totalPrice;
 }Booking;
 
-const int adminFee;
-Kereta listKereta[5];
-int trainCount = 0;
-Booking Bookings[3];
-int bookingCount = 0;
+
+extern Kereta listKereta[5];
+extern int trainCount;
+extern const int adminFee;
+extern Booking Bookings[100];
+extern int bookingCount;
+
+void tampilkanKereta(void);
+void clear(void);
 #endif
