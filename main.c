@@ -108,6 +108,7 @@ void clear(void){
     #endif
 }
 
+int checkSeat(int idx, int row, int cols);
 
 void availableSeatTrain(int idx){
     Kereta k = listKereta[idx];
@@ -191,11 +192,15 @@ void bookTicket (){
         char namaLengkap[50];
         scanf("%49[^\n]", namaLengkap);
         availableSeatTrain(idx);
+    pilihTempatDuduk:
         printf("Masukan Baris tempat duduk yang dipilih: ");
         int row;
         scanf("%d", &row);
         printf("Masukan Kolom tempat duduk yang dipilih: ");
         int col;
+        if(checkSeat(idx,row,col) != 0){
+            goto pilihTempatDuduk;
+        }
         scanf("%d", &col);
         printf("Pilih yang sesuai: ");
         printf("1. Dewasa");
@@ -217,6 +222,17 @@ void bookTicket (){
 			total = k->price*0.1;
 		}else("Error");
 
+
+        //memasukan data booking ke var Booking
+        
+}
+
+int checkSeat(int idx, int row, int cols){
+    Kereta k = listKereta[idx];
+    if(k.seats[row][cols] == true){
+        return 1;
+    }
+    return 0;
 }
 
 //main
