@@ -194,18 +194,30 @@ void bookTicket (){
         availableSeatTrain(idx);
     pilihTempatDuduk:
         printf("Masukan Baris tempat duduk yang dipilih: ");
-        int row;
+        int row = -1;
         scanf("%d", &row);
+        while((c = getchar()) != '\n' && c != EOF);
         printf("Masukan Kolom tempat duduk yang dipilih: ");
-        int col;
-        if(checkSeat(idx,row,col) != 0){
+        int col = -1;
+        scanf("%d", &col);
+        while((c = getchar()) != '\n' && c != EOF);
+        int ver =0;
+        col--;
+        row--;
+        if((ver = checkSeat(idx,row,col)) != 0){
+            if(ver == -1){
+                printf("Invalid seat\n");
+            }
+            else{
+                printf("Seat sudah terbooking, silahkan pilih yang lain\n");
+            }
             goto pilihTempatDuduk;
         }
-        scanf("%d", &col);
-        printf("Pilih yang sesuai: ");
-        printf("1. Dewasa");
-		printf("2. Balita");
-		printf("3. Lansia");
+        printf("Pilih yang sesuai: \n");
+        printf("1. Dewasa\n");
+		printf("2. Balita\n");
+		printf("3. Lansia\n");
+        printf("Masukan tipe penumpang: ");
 		int tipe;
         scanf("%d", &tipe);
         
@@ -219,7 +231,7 @@ void bookTicket (){
 			total = 0;
 		}else if(tipe==3){
 			printf("Diskon 10%%");
-			total = k->price*0.1;
+			total = k->price*0.9;
 		}else("Error");
 
 
@@ -229,6 +241,9 @@ void bookTicket (){
 
 int checkSeat(int idx, int row, int cols){
     Kereta k = listKereta[idx];
+    if(row >= SEAT_ROWS || row < 0 || cols >= SEAT_COLS || cols < 0){
+        return -1;
+    }
     if(k.seats[row][cols] == true){
         return 1;
     }
