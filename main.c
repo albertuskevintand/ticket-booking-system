@@ -447,7 +447,53 @@ void cancelBooking(){
 }
 void searchTrain(){
     /* TODO: cari kereta berdasarkan tujuan (linear search) */
+    
+    clear();
+    int c;
+    printf("==========================\n");
+    printf("|      Cari Kereta       |\n");
+    printf("==========================\n");
+
+    char tujuan[50];
+    printf("Masukan kota tujuan: ");
+    if(scanf("%49[^\n]", tujuan) != 1){
+        while((c = getchar()) != '\n' && c != EOF);
+        printf("Input kosong!\n");
+        printf("Tekan Enter untuk kembali...");
+        getchar();
+        return;
+    }
+    while((c = getchar()) != '\n' && c != EOF);
+
+    int found = 0;
+    printf("\nHasil pencarian untuk tujuan \"%s\":\n", tujuan);
+    printf("+----------+--------------------+---------------+--------------------+-----------+------------------+----------+------+\n");
+    printf("| %-8s | %-18s | %-13s | %-18s | %-9s | %-16s | %-8s | %-4s |\n",
+           "Train ID", "Nama Kereta", "Asal", "Tujuan", "Kelas", "Berangkat", "Harga", "Sisa");
+    printf("+----------+--------------------+---------------+--------------------+-----------+------------------+----------+------+\n");
+
+    for(int i = 0; i < trainCount; i++){
+        Kereta k = listKereta[i];
+        if(strstr(k.destination, tujuan) != NULL){
+            printf("| %-8s | %-18.18s | %-13.13s | %-18.18s | %-9s | %-10s %-5s | Rp%6d | %4d |\n",
+                   k.trainId, k.trainName, k.origin, k.destination,
+                   k.trainclass, k.departDate, k.departureTime, k.price, k.availableseat);
+            found++;
+        }
+    }
+
+    printf("+----------+--------------------+---------------+--------------------+-----------+------------------+----------+------+\n");
+
+    if(found == 0){
+        printf("Tidak ada kereta dengan tujuan \"%s\".\n", tujuan);
+    } else {
+        printf("Kereta menuju %d ditemukan.\n", found);
+    }
+
+    printf("\nTekan Enter untuk kembali ke menu...");
+    getchar();
 }
+
 
 //main
 int main(){
@@ -458,6 +504,7 @@ int main(){
         printf("1. list train\n");
         printf("2. booking ticket\n");
         printf("3. Cancel ticket\n");
+        printf("4. Search ticket\n");
         printf("0. exit\n");
         printf("Pilih: ");
         pil = -1;
@@ -476,6 +523,9 @@ int main(){
                 break;
             case 3:
                 cancelBooking();
+                break;
+             case 4:
+                searchTrain()();
                 break;
             case 0:
                 printf("Terima kasih!\n");
