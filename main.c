@@ -322,13 +322,29 @@ void viewBooking(){
                 b.selectedRow + 1, b.selectedCol + 1);
     }
 }
-
+void changeName(int idx){
+    konfirmasiNama1:
+        int c;
+        printf("Masukan Nama yang baru: ");
+        char newName[50];
+        scanf("%[^\n]", newName);
+        while((c = getchar()) != '\n' && c != EOF);
+        printf("%s Apakah nama yang diinput sudah benar? (y/n) ");
+        char konfirmasi;
+        scanf("%c", &konfirmasi);
+        if(konfirmasi != 'y' || konfirmasi != 'Y'){
+            goto konfirmasiNama1;
+        }
+    strcpy(Bookings[idx].passangerName, newName);
+    return;
+}
 /* ===================== UPDATE BOOKING ===================== */
 void updateBooking(){
     /* TODO: ganti nama / pindah kursi / pindah kereta, lalu saveData() */
     char kd[10];
     printf("Masukan Kode Kereta: ");
     scanf("%9s", kd);
+    int idx = findBooking(kd);
     int c;
     while((c = getchar()) != '\n' && c != EOF);
     do{
@@ -339,6 +355,9 @@ void updateBooking(){
         printf("Masukan Pilihan: ");
         int pil = -1;
         scanf("%d", &pil);
+        if(pil == 1){
+            changeName(idx);
+        }
     }while(true);
 
 }
