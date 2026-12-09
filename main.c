@@ -289,5 +289,38 @@ int checkSeat(int idx, int row, int cols){
 
 //main
 int main(){
+    int pil;
+    int c;
+    do{
+        clear();
+        printf("1. list train\n");
+        printf("2. booking ticket\n");
+        printf("0. exit\n");
+        printf("Pilih: ");
+        pil = -1;
+        scanf("%d", &pil);
+        while((c = getchar()) != '\n' && c != EOF);
+        if(c == EOF) break;
 
+        switch(pil){
+            case 1:
+                showTrains();
+                printf("\nTekan Enter untuk kembali ke menu...");
+                getchar();
+                break;
+            case 2:
+                bookTicket();
+                break;
+            case 0:
+                printf("Terima kasih!\n");
+                break;
+            default:
+                printf("Invalid\n");
+                printf("Tekan Enter untuk kembali ke menu...");
+                getchar();
+                break;
+        }
+    }while(pil != 0);
+
+    return 0;
 }
