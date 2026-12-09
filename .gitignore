@@ -1,4 +1,6 @@
 *.exe
 *.o
 *.txt
+.vscode
+task.json
 test_show.c
