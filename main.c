@@ -290,10 +290,10 @@ int checkSeat(int idx, int row, int cols){
 int findBooking(const char *kode){
     for(int i =0; i<bookingCount; i++){
         if(strcmp(kode, Bookings[i].bookingCode)==0){
-            return 1;
+            return i;
         }
     }
-    return -1;
+    return -1;  
 }
 
 //main
