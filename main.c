@@ -300,13 +300,13 @@ int findTrain(const char *id){
         if(strcmp(id, listKereta[i].trainId) == 0){
             return i;
         }
-
     }
+    return -1;
 }
 void viewBooking(){
     int c;
     clear();
-    printf("    Cek Pemesanan    ");
+    printf("    Cek Pemesanan    \n");
     if(bookingCount == 0){
         printf("Belum ada pemesanan\n");
         getchar();
@@ -323,18 +323,29 @@ void viewBooking(){
     }
 }
 
+/* ===================== UPDATE BOOKING ===================== */
+void updateBooking(){
+    /* TODO: ganti nama / pindah kursi / pindah kereta, lalu saveData() */
+}
 
+/* ============ FILE PROCESSING & SORTING ============ */
+void loadData(){
+    /* TODO: baca bookings.txt ke Bookings[], set seats & availableseat */
+}
+void saveData(){
+    /* TODO : tulis ulang Bookings[] ke bookings.txt */
+}
+void sortTrains(){
+    /* TODO: Bubble Sort salinan listKereta, lalu tampilkan */
+}
 
-
-
-
-
-
-
-
-
-
-
+/* ============ BATAL & CARI KERETA ============ */
+void cancelBooking(){
+    /* TODO: cari booking, hitung refund, kosongkan kursi, hapus dari array, saveData() */
+}
+void searchTrain(){
+    /* TODO: cari kereta berdasarkan tujuan (linear search) */
+}
 
 //main
 int main(){
