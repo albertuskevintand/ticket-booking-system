@@ -327,19 +327,43 @@ void changeName(int idx){
         int c;
         printf("Masukan Nama yang baru: ");
         char newName[50];
-        scanf("%[^\n]", newName);
+        scanf("%49[^\n]", newName);
         while((c = getchar()) != '\n' && c != EOF);
-        printf("%s Apakah nama yang diinput sudah benar? (y/n) ");
+        printf("%s Apakah nama yang diinput sudah benar? (y/n) ", newName);
         char konfirmasi;
         scanf("%c", &konfirmasi);
-        if(konfirmasi != 'y' || konfirmasi != 'Y'){
+        while((c = getchar()) != '\n' && c != EOF);
+        if(konfirmasi == 'n' || konfirmasi == 'N'){
             goto konfirmasiNama1;
         }
     strcpy(Bookings[idx].passangerName, newName);
     return;
 }
 void changeSeat(int idx){
-    
+    int c;
+    availableSeatTrain(findTrain(Bookings[idx].trainId));
+    pilihTempatDuduk:
+        printf("Masukan Baris tempat duduk yang baru: ");
+        int row = -1;
+        scanf("%d", &row);
+        while((c = getchar()) != '\n' && c != EOF);
+        printf("Masukan Kolom tempat duduk yang baru: ");
+        int col = -1;
+        scanf("%d", &col);
+        while((c = getchar()) != '\n' && c != EOF);
+        int ver =0;
+        col--;
+        row--;
+        if((ver = checkSeat(idx,row,col)) != 0){
+            if(ver == -1){
+                printf("Invalid seat\n");
+            }
+            else{
+                printf("Seat sudah terbooking, silahkan pilih yang lain\n");
+            }
+            goto pilihTempatDuduk;
+        }
+
 }
 /* ===================== UPDATE BOOKING ===================== */
 void updateBooking(){
@@ -358,8 +382,12 @@ void updateBooking(){
         printf("Masukan Pilihan: ");
         int pil = -1;
         scanf("%d", &pil);
+        while((c = getchar()) != '\n' && c != EOF);
         if(pil == 1){
             changeName(idx);
+        }
+        if(pil == 0){
+            break;
         }
     }while(true);
 
