@@ -376,6 +376,74 @@ void sortTrains(){
 /* ============ BATAL & CARI KERETA ============ */
 void cancelBooking(){
     /* TODO: cari booking, hitung refund, kosongkan kursi, hapus dari array, saveData() */
+    clear();
+    int c;
+    printf("==========================\n");
+    printf("|     Cancel Booking     |\n");
+    printf("==========================\n");
+    
+    if(bookingCount == 0){
+        printf("Belum ada data pemesanan untuk dibatalkan.\n");
+        printf("Tekan Enter untuk kembali...");
+        getchar();
+        return;
+    }
+    
+    viewBooking();
+    char kd[10];
+    printf("\nMasukan Kode Booking yang ingin dibatalkan: ");
+    scanf("%9s", kd);
+    while((c = getchar()) != '\n' && c != EOF);
+
+    int bIdx = findBooking(kd);
+    if(bIdx == -1){
+        printf("Kode booking '%s' tidak ditemukan!\n", kd);
+        printf("Tekan Enter untuk kembali...");
+        getchar();
+        return;
+    }
+    Booking target = Bookings[bIdx];
+
+    printf("\nDetail Pesanan:\n");
+    printf("Nama Penumpang : %s\n", target.passangerName);
+    printf("ID Kereta      : %s\n", target.trainId);
+    printf("Kursi          : Baris %d, Kolom %d\n", target.selectedRow + 1, target.selectedCol + 1);
+    printf("Total Bayar    : Rp%d\n", target.totalPrice);
+
+    char konfirmasi;
+    printf("\nYakin ingin membatalkan pesanan ini? (y/n): ");
+    scanf("%c", &konfirmasi);
+    while((c = getchar()) != '\n' && c != EOF);
+
+    if(konfirmasi != 'y' && konfirmasi != 'Y'){
+        printf("Pembatalan dibatalkan.\n");
+        printf("Tekan Enter untuk kembali...");
+        getchar();
+        return;
+    }
+
+    int refund = target.totalPrice;
+
+    int tIdx = findTrain(target.trainId);
+    if(tIdx != -1){
+        listKereta[tIdx].seats[target.selectedRow][target.selectedCol] = false;
+        listKereta[tIdx].availableseat++;
+    }
+
+    for(int i = bIdx; i < bookingCount - 1; i++){
+        Bookings[i] = Bookings[i + 1];
+    }
+    bookingCount--;
+
+    saveData();
+
+    printf("\nBooking %s berhasil dibatalkan!\n", target.bookingCode);
+    printf("Dana refund yang dikembalikan: Rp%d\n", refund);
+    printf("\nTekan Enter untuk kembali ke menu...");
+    getchar();
+    
+    
+    
 }
 void searchTrain(){
     /* TODO: cari kereta berdasarkan tujuan (linear search) */
@@ -389,6 +457,7 @@ int main(){
         clear();
         printf("1. list train\n");
         printf("2. booking ticket\n");
+        printf("3. Cancel ticket\n");
         printf("0. exit\n");
         printf("Pilih: ");
         pil = -1;
@@ -404,6 +473,9 @@ int main(){
                 break;
             case 2:
                 bookTicket();
+                break;
+            case 3:
+                cancelBooking();
                 break;
             case 0:
                 printf("Terima kasih!\n");
