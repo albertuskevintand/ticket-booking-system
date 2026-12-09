@@ -300,13 +300,13 @@ int findTrain(const char *id){
         if(strcmp(id, listKereta[i].trainId) == 0){
             return i;
         }
-
     }
+    return -1;
 }
 void viewBooking(){
     int c;
     clear();
-    printf("    Cek Pemesanan    ");
+    printf("    Cek Pemesanan    \n");
     if(bookingCount == 0){
         printf("Belum ada pemesanan\n");
         getchar();
@@ -322,19 +322,64 @@ void viewBooking(){
                 b.selectedRow + 1, b.selectedCol + 1);
     }
 }
+void changeName(int idx){
+    konfirmasiNama1:
+        int c;
+        printf("Masukan Nama yang baru: ");
+        char newName[50];
+        scanf("%[^\n]", newName);
+        while((c = getchar()) != '\n' && c != EOF);
+        printf("%s Apakah nama yang diinput sudah benar? (y/n) ");
+        char konfirmasi;
+        scanf("%c", &konfirmasi);
+        if(konfirmasi != 'y' || konfirmasi != 'Y'){
+            goto konfirmasiNama1;
+        }
+    strcpy(Bookings[idx].passangerName, newName);
+    return;
+}
+/* ===================== UPDATE BOOKING ===================== */
+void updateBooking(){
+    /* TODO: ganti nama / pindah kursi / pindah kereta, lalu saveData() */
+    char kd[10];
+    printf("Masukan Kode Kereta: ");
+    scanf("%9s", kd);
+    int idx = findBooking(kd);
+    int c;
+    while((c = getchar()) != '\n' && c != EOF);
+    do{
+        printf("1. Ganti nama penumpang\n");
+        printf("2. Pindah Kursi\n");
+        printf("3. Pindah Kereta\n");
+        printf("0. Exit\n");
+        printf("Masukan Pilihan: ");
+        int pil = -1;
+        scanf("%d", &pil);
+        if(pil == 1){
+            changeName(idx);
+        }
+    }while(true);
 
+}
 
+/* ============ FILE PROCESSING & SORTING ============ */
+void loadData(){
+    /* TODO: baca bookings.txt ke Bookings[], set seats & availableseat */
+}
+void saveData(){
+    /* TODO : tulis ulang Bookings[] ke bookings.txt */
+}
+void sortTrains(){
+    /* TODO: Bubble Sort salinan listKereta, lalu tampilkan */
+}
 
-
-
-
-
-
-
-
-
-
-
+/* ============ BATAL & CARI KERETA ============ */
+void cancelBooking(){
+    /* TODO: cari booking, hitung refund, kosongkan kursi, hapus dari array, saveData() */
+}
+void searchTrain(){
+    /* TODO: cari kereta berdasarkan tujuan (linear search) */
+}
 
 //main
 int main(){
