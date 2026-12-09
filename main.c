@@ -295,6 +295,46 @@ int findBooking(const char *kode){
     }
     return -1;  
 }
+int findTrain(const char *id){
+    for(int i = 0; i < trainCount; i++){
+        if(strcmp(id, listKereta[i].trainId) == 0){
+            return i;
+        }
+
+    }
+}
+void viewBooking(){
+    int c;
+    clear();
+    printf("    Cek Pemesanan    ");
+    if(bookingCount == 0){
+        printf("Belum ada pemesanan\n");
+        getchar();
+        return;
+    }
+    printf("%-8s | %-20s | %-6s | %s\n", "Kode", "Nama", "Kereta", "Kursi");
+    printf("---------+----------------------+--------+------\n");
+
+    for(int i = 0; i < bookingCount; i++){
+        Booking b = Bookings[i];
+        printf("%-8s | %-20.20s | %-6s | %d-%d\n",
+                b.bookingCode, b.passangerName, b.trainId,
+                b.selectedRow + 1, b.selectedCol + 1);
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 //main
 int main(){
