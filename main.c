@@ -338,6 +338,9 @@ void changeName(int idx){
     strcpy(Bookings[idx].passangerName, newName);
     return;
 }
+void changeSeat(int idx){
+    
+}
 /* ===================== UPDATE BOOKING ===================== */
 void updateBooking(){
     /* TODO: ganti nama / pindah kursi / pindah kereta, lalu saveData() */
