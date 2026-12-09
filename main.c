@@ -97,7 +97,6 @@ int bookingCount = 0;
 // Source - https://stackoverflow.com/a/36253316
 // Posted by nbro
 // Retrieved 2026-12-04, License - CC BY-SA 3.0
-
 void clear(void){
     #if defined(__linux__) || defined(__unix__) || defined(__APPLE__)
         system("clear");
@@ -108,6 +107,7 @@ void clear(void){
     #endif
 }
 
+int findBooking(const char *kode);
 int checkSeat(int idx, int row, int cols);
 
 void availableSeatTrain(int idx){
@@ -286,6 +286,55 @@ int checkSeat(int idx, int row, int cols){
     }
     return 0;
 }
+
+int findBooking(const char *kode){
+    for(int i =0; i<bookingCount; i++){
+        if(strcmp(kode, Bookings[i].bookingCode)==0){
+            return i;
+        }
+    }
+    return -1;  
+}
+int findTrain(const char *id){
+    for(int i = 0; i < trainCount; i++){
+        if(strcmp(id, listKereta[i].trainId) == 0){
+            return i;
+        }
+
+    }
+}
+void viewBooking(){
+    int c;
+    clear();
+    printf("    Cek Pemesanan    ");
+    if(bookingCount == 0){
+        printf("Belum ada pemesanan\n");
+        getchar();
+        return;
+    }
+    printf("%-8s | %-20s | %-6s | %s\n", "Kode", "Nama", "Kereta", "Kursi");
+    printf("---------+----------------------+--------+------\n");
+
+    for(int i = 0; i < bookingCount; i++){
+        Booking b = Bookings[i];
+        printf("%-8s | %-20.20s | %-6s | %d-%d\n",
+                b.bookingCode, b.passangerName, b.trainId,
+                b.selectedRow + 1, b.selectedCol + 1);
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 //main
 int main(){
