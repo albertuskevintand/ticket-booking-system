@@ -97,7 +97,6 @@ int bookingCount = 0;
 // Source - https://stackoverflow.com/a/36253316
 // Posted by nbro
 // Retrieved 2026-12-04, License - CC BY-SA 3.0
-
 void clear(void){
     #if defined(__linux__) || defined(__unix__) || defined(__APPLE__)
         system("clear");
@@ -108,6 +107,7 @@ void clear(void){
     #endif
 }
 
+int findBooking(const char *kode);
 int checkSeat(int idx, int row, int cols);
 
 void availableSeatTrain(int idx){
@@ -285,6 +285,15 @@ int checkSeat(int idx, int row, int cols){
         return 1;
     }
     return 0;
+}
+
+int findBooking(const char *kode){
+    for(int i =0; i<bookingCount; i++){
+        if(strcmp(kode, Bookings[i].bookingCode)==0){
+            return 1;
+        }
+    }
+    return -1;
 }
 
 //main
