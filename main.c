@@ -326,6 +326,21 @@ void viewBooking(){
 /* ===================== UPDATE BOOKING ===================== */
 void updateBooking(){
     /* TODO: ganti nama / pindah kursi / pindah kereta, lalu saveData() */
+    char kd[10];
+    printf("Masukan Kode Kereta: ");
+    scanf("%9s", kd);
+    int c;
+    while((c = getchar()) != '\n' && c != EOF);
+    do{
+        printf("1. Ganti nama penumpang\n");
+        printf("2. Pindah Kursi\n");
+        printf("3. Pindah Kereta\n");
+        printf("0. Exit\n");
+        printf("Masukan Pilihan: ");
+        int pil = -1;
+        scanf("%d", &pil);
+    }while(true);
+
 }
 
 /* ============ FILE PROCESSING & SORTING ============ */
