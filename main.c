@@ -556,7 +556,7 @@ int main(){
                 cancelBooking();
                 break;
              case 4:
-                searchTrain()();
+                searchTrain();
                 break;
             case 0:
                 printf("Terima kasih!\n");
