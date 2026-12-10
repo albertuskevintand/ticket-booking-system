@@ -5,6 +5,22 @@
 #include <math.h>
 
 /* 1. VARIABEL */
+typedef struct user{
+    char username[30];
+    char password[30];
+    int role; // 0 = user, 1 = admin
+} User;
+
+User users[100] = {
+    {"admin", "admin123", 1},
+    {"andi", "andi123", 0},
+    {"budi", "budi123", 0},
+    {"davina", "davina123", 1},
+    {"rey", "rey123", 0}
+};
+int userCount = 5;
+int currentUser = -1;
+
 typedef struct kereta{
     char trainId[10];
     char trainName[50];
@@ -92,6 +108,17 @@ const int adminFee = 10000;
 int trainCount = 5;
 Booking Bookings[100];
 int bookingCount = 0;
+// Deklarasi prototype fungsi agar bebas dipanggil dari urutan mana pun
+void toLowerStr(char *str);
+void sortUsers();
+int findUser(const char *key);
+void registerUser();
+void login();
+void createAdmin();
+void menuUser();
+void menuAdmin();
+
+
 
 /*0. CLEAR FUNCTION*/
 // Source - https://stackoverflow.com/a/36253316
@@ -323,8 +350,8 @@ void viewBooking(){
     }
 }
 void changeName(int idx){
-    konfirmasiNama1:
-        int c;
+ 	int c;   
+	konfirmasiNama1:
         printf("Masukan Nama yang baru: ");
         char newName[50];
         scanf("%49[^\n]", newName);
@@ -524,50 +551,428 @@ void searchTrain(){
     printf("\nTekan Enter untuk kembali ke menu...");
     getchar();
 }
+//login
+void toLowerStr(char *str){
+    for(int i = 0; str[i] != '\0'; i++){
+        if(str[i] >= 'A' && str[i] <= 'Z'){
+            str[i] = str[i] + 32;
+        }
+    }
+}
+
+void sortUsers(){
+    for(int i = 0; i < userCount - 1; i++){
+        int swapped = 0;
+        for(int j = 0; j < userCount - 1 - i; j++){
+            if(strcmp(users[j].username, users[j + 1].username) > 0){
+                User temp = users[j];
+                users[j] = users[j + 1];
+                users[j + 1] = temp;
+                swapped = 1;
+            }
+        }
+        if(!swapped) break;
+    }
+}
 
 
-//main
-int main(){
-    int pil;
+
+int findUser(const char *key){
+    int low = 0;
+    int high = userCount - 1;
+    while(low <= high){
+        int mid = (low + high) / 2;
+        int hasil = strcmp(key, users[mid].username);
+        if(hasil == 0){
+            return mid;
+        } else if(hasil < 0){
+            high = mid - 1;
+        } else {
+            low = mid + 1;
+        }
+    }
+    return -1;
+}
+
+
+void registerUser(){
+    clear();
     int c;
+    printf("==========================\n");
+    printf("|      DAFTAR AKUN       |\n");
+    printf("==========================\n");
+
+    if(userCount >= 100){
+        printf("Kapasitas pengguna penuh!\n");
+        getchar();
+        return;
+    }
+
+    char uname[50];
+    printf("Masukkan username (3-20 karakter, tanpa spasi): ");
+    if(scanf("%49[^\n]", uname) != 1){
+        while((c = getchar()) != '\n' && c != EOF);
+        printf("Username tidak boleh kosong!\n");
+        getchar();
+        return;
+    }
+    while((c = getchar()) != '\n' && c != EOF);
+
+    toLowerStr(uname);
+
+    int len = strlen(uname);
+    if(len < 3 || len > 20){
+        printf("Panjang username harus 3 sampai 20 karakter!\n");
+        printf("Tekan Enter untuk kembali...");
+        getchar();
+        return;
+    }
+    for(int i = 0; i < len; i++){
+        if(uname[i] == ' ' || uname[i] == '\t'){
+            printf("Username tidak boleh mengandung spasi!\n");
+            printf("Tekan Enter untuk kembali...");
+            getchar();
+            return;
+        }
+    }
+
+    if(findUser(uname) != -1){
+        printf("Username '%s' sudah digunakan! Pilih username lain.\n", uname);
+        printf("Tekan Enter untuk kembali...");
+        getchar();
+        return;
+    }
+
+    char pass1[30], pass2[30];
+    printf("Masukkan password: ");
+    scanf("%29s", pass1);
+    while((c = getchar()) != '\n' && c != EOF);
+
+    printf("Konfirmasi password: ");
+    scanf("%29s", pass2);
+    while((c = getchar()) != '\n' && c != EOF);
+
+    if(strcmp(pass1, pass2) != 0){
+        printf("Konfirmasi password tidak cocok! Pendaftaran dibatalkan.\n");
+        printf("Tekan Enter untuk kembali...");
+        getchar();
+        return;
+    }
+
+    strcpy(users[userCount].username, uname);
+    strcpy(users[userCount].password, pass1);
+    users[userCount].role = 0;
+    userCount++;
+    sortUsers();
+
+    printf("\nAkun '%s' berhasil didaftarkan! Silakan login.\n", uname);
+    printf("Tekan Enter untuk melanjutkan...");
+    getchar();
+}
+
+
+void login(){
+    clear();
+    int c;
+    printf("==========================\n");
+    printf("|         LOGIN          |\n");
+    printf("==========================\n");
+
+    char uname[30], pass[30];
+    printf("Username: ");
+    scanf("%29s", uname);
+    while((c = getchar()) != '\n' && c != EOF);
+
+    printf("Password: ");
+    scanf("%29s", pass);
+    while((c = getchar()) != '\n' && c != EOF);
+
+    toLowerStr(uname); // Ubah username ke huruf kecil sebelum dicari
+
+    int idx = findUser(uname);
+    // Pesan error yang sama jika username tidak ditemukan ATAU password salah
+    if(idx == -1 || strcmp(users[idx].password, pass) != 0){
+        printf("\nUsername atau password salah!\n");
+        printf("Tekan Enter untuk kembali...");
+        getchar();
+        return;
+    }
+
+    currentUser = idx;
+    printf("\nLogin berhasil! Selamat datang, %s.\n", users[currentUser].username);
+    printf("Tekan Enter untuk masuk ke menu...");
+    getchar();
+}
+
+
+void createAdmin(){
+    clear();
+    int c;
+    printf("==========================\n");
+    printf("|    BUAT AKUN ADMIN     |\n");
+    printf("==========================\n");
+
+    if(userCount >= 100){
+        printf("Kapasitas pengguna penuh!\n");
+        getchar();
+        return;
+    }
+
+    char uname[50], pass[30];
+    printf("Username admin baru (tanpa spasi): ");
+    if(scanf("%49[^\n]", uname) != 1){
+        while((c = getchar()) != '\n' && c != EOF);
+        printf("Username tidak boleh kosong!\n");
+        getchar();
+        return;
+    }
+    while((c = getchar()) != '\n' && c != EOF);
+
+    toLowerStr(uname);
+
+    int len = strlen(uname);
+    if(len < 3 || len > 20){
+        printf("Panjang username harus 3 sampai 20 karakter!\n");
+        getchar();
+        return;
+    }
+    for(int i = 0; i < len; i++){
+        if(uname[i] == ' ' || uname[i] == '\t'){
+            printf("Username tidak boleh mengandung spasi!\n");
+            getchar();
+            return;
+        }
+    }
+
+    if(findUser(uname) != -1){
+        printf("Username '%s' sudah terdaftar!\n", uname);
+        getchar();
+        return;
+    }
+
+    printf("Password admin baru: ");
+    scanf("%29s", pass);
+    while((c = getchar()) != '\n' && c != EOF);
+
+    strcpy(users[userCount].username, uname);
+    strcpy(users[userCount].password, pass);
+    users[userCount].role = 1;
+    userCount++;
+    sortUsers();
+
+    printf("\nAkun admin '%s' berhasil dibuat!\n", uname);
+    printf("Tekan Enter untuk kembali...");
+    getchar();
+}
+
+void menuUser(){
+    int pil, c;
     do{
         clear();
-        printf("1. list train\n");
-        printf("2. booking ticket\n");
-        printf("3. Cancel ticket\n");
-        printf("4. Search ticket\n");
-        printf("0. exit\n");
+        printf("=== MENU USER (%s) ===\n", users[currentUser].username);
+        printf("1. Lihat Kereta\n");
+        printf("2. Cari Kereta\n");
+        printf("3. Urutkan Kereta\n");
+        printf("4. Booking Tiket\n");
+        printf("5. Booking Saya\n");
+        printf("6. Ubah Booking\n");
+        printf("7. Batalkan Booking\n");
+        printf("0. Logout\n");
         printf("Pilih: ");
         pil = -1;
         scanf("%d", &pil);
         while((c = getchar()) != '\n' && c != EOF);
-        if(c == EOF) break;
 
         switch(pil){
             case 1:
                 showTrains();
-                printf("\nTekan Enter untuk kembali ke menu...");
+                printf("\nTekan Enter untuk kembali...");
                 getchar();
                 break;
             case 2:
-                bookTicket();
-                break;
-            case 3:
-                cancelBooking();
-                break;
-             case 4:
                 searchTrain();
                 break;
-            case 0:
-                printf("Terima kasih!\n");
-                break;
-            default:
-                printf("Invalid\n");
-                printf("Tekan Enter untuk kembali ke menu...");
+            case 3:
+                sortTrains();
                 getchar();
                 break;
+            case 4:
+                bookTicket();
+                break;
+            case 5:
+                viewBooking();
+                printf("\nTekan Enter untuk kembali...");
+                getchar();
+                break;
+            case 6:
+                updateBooking();
+                break;
+            case 7:
+                cancelBooking();
+                break;
+            case 0:
+                currentUser = -1;
+                printf("Berhasil logout!\n");
+                break;
+            default:
+                printf("Pilihan tidak valid!\n");
+                getchar();
+                break;
+        }
+    }while(currentUser != -1);
+}
+
+
+void menuAdmin(){
+    int pil, c;
+    do{
+        clear();
+        printf("=== MENU ADMIN (%s) ===\n", users[currentUser].username);
+        printf("1. Lihat Kereta\n");
+        printf("2. Semua Booking\n");
+        printf("3. Cari Booking (Kode)\n");
+        printf("4. Daftar User\n");
+        printf("5. Buat Akun Admin\n");
+        printf("0. Logout\n");
+        printf("Pilih: ");
+        pil = -1;
+        scanf("%d", &pil);
+        while((c = getchar()) != '\n' && c != EOF);
+
+        switch(pil){
+            case 1:
+                showTrains();
+                printf("\nTekan Enter untuk kembali...");
+                getchar();
+                break;
+            case 2:
+                viewBooking();
+                printf("\nTekan Enter untuk kembali...");
+                getchar();
+                break;
+            case 3: {
+                char kodeCari[10];
+                printf("Masukkan Kode Booking: ");
+                scanf("%9s", kodeCari);
+                while((c = getchar()) != '\n' && c != EOF);
+                int idx = findBooking(kodeCari);
+                if(idx == -1){
+                    printf("Booking '%s' tidak ditemukan!\n", kodeCari);
+                } else {
+                    Booking b = Bookings[idx];
+                    printf("\nDitemukan: %s | Nama: %s | Kereta: %s | Kursi: %d-%d\n",
+                           b.bookingCode, b.passangerName, b.trainId,
+                           b.selectedRow + 1, b.selectedCol + 1);
+                }
+                printf("\nTekan Enter untuk kembali...");
+                getchar();
+                break;
+            }
+            case 4:
+                printf("\n--- Daftar Pengguna ---\n");
+                for(int i = 0; i < userCount; i++){
+                    printf("%d. %-15s (%s)\n", i + 1, users[i].username,
+                           users[i].role == 1 ? "Admin" : "User");
+                }
+                printf("\nTekan Enter untuk kembali...");
+                getchar();
+                break;
+            case 5:
+                createAdmin();
+                break;
+            case 0:
+                currentUser = -1;
+                printf("Berhasil logout!\n");
+                break;
+            default:
+                printf("Pilihan tidak valid!\n");
+                getchar();
+                break;
+        }
+    }while(currentUser != -1);
+}
+
+
+
+int main(){
+    int pil, c;
+    do{
+        clear();
+        printf("==========================\n");
+        printf("|  SISTEM TIKET KERETA   |\n");
+        printf("==========================\n");
+        printf("1. Login\n");
+        printf("2. Daftar\n");
+        printf("0. Keluar\n");
+        printf("Pilih: ");
+        pil = -1;
+        scanf("%d", &pil);
+        while((c = getchar()) != '\n' && c != EOF);
+
+        if(pil == 1){
+            login();
+            if(currentUser != -1){
+                if(users[currentUser].role == 1){
+                    menuAdmin();
+                } else {
+                    menuUser();
+                }
+            }
+        } else if(pil == 2){
+            registerUser();
+        } else if(pil == 0){
+            printf("Program selesai. Terima kasih!\n");
+        } else {
+            printf("Pilihan tidak valid!\n");
+            getchar();
         }
     }while(pil != 0);
 
     return 0;
 }
+
+//main
+//int main(void){
+//    int pil;
+//    int c;
+//    do{
+//        clear();
+//        printf("1. list train\n");
+//        printf("2. booking ticket\n");
+//        printf("3. Cancel ticket\n");
+//        printf("4. Search ticket\n");
+//        printf("0. exit\n");
+//        printf("Pilih: ");
+//        pil = -1;
+//        scanf("%d", &pil);
+//        while((c = getchar()) != '\n' && c != EOF);
+//        if(c == EOF) break;
+//
+//        switch(pil){
+//            case 1:
+//                showTrains();
+//                printf("\nTekan Enter untuk kembali ke menu...");
+//                getchar();
+//                break;
+//            case 2:
+//                bookTicket();
+//                break;
+//            case 3:
+//                cancelBooking();
+//                break;
+//             case 4:
+//                searchTrain();
+//                break;
+//            case 0:
+//                printf("Terima kasih!\n");
+//                break;
+//            default:
+//                printf("Invalid\n");
+//                printf("Tekan Enter untuk kembali ke menu...");
+//                getchar();
+//                break;
+//        }
+//    }while(pil != 0);
+//
+//    return 0;
+//}
