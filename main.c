@@ -380,7 +380,9 @@ void changeName(int idx){
 //ngubah seat 
 void changeSeat(int idx){
     int c;
-    availableSeatTrain(findTrain(Bookings[idx].trainId));
+    int t = findTrain(Bookings[idx].trainId);
+    Kereta *k = &listKereta[t];
+    availableSeatTrain(t);
     pilihTempatDuduk:
         printf("Masukan Baris tempat duduk yang baru: ");
         int row = -1;
@@ -393,7 +395,7 @@ void changeSeat(int idx){
         int ver =0;
         col--;
         row--;
-        if((ver = checkSeat(idx,row,col)) != 0){
+        if((ver = checkSeat(t,row,col)) != 0){
             if(ver == -1){
                 printf("Invalid seat\n");
             }
@@ -401,9 +403,15 @@ void changeSeat(int idx){
                 printf("Seat sudah terbooking, silahkan pilih yang lain\n");
             }
             goto pilihTempatDuduk;
+        }else{
+            k->seats[Bookings[idx].selectedRow][Bookings[idx].selectedCol] = false;
+            k->seats[row][col] = true;
+            Bookings[idx].selectedRow = row;
+            Bookings[idx].selectedCol = col;
+            saveData();
         }
-
 }
+
 /* ===================== UPDATE BOOKING ===================== */
 void updateBooking(){
     /* TODO: ganti nama / pindah kursi / pindah kereta, lalu saveData() */
