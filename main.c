@@ -117,6 +117,7 @@ void login();
 void createAdmin();
 void menuUser();
 void menuAdmin();
+void saveData();
 
 
 
@@ -349,12 +350,19 @@ void viewBooking(){
                 b.selectedRow + 1, b.selectedCol + 1);
     }
 }
+
+//change Name buat update data nama booking
 void changeName(int idx){
  	int c;   
 	konfirmasiNama1:
         printf("Masukan Nama yang baru: ");
         char newName[50];
-        scanf("%49[^\n]", newName);
+        //bikin agar tidak langsung di enter 
+        if(scanf("%49[^\n]", newName) != 1){
+            while((c = getchar()) != '\n' && c != EOF);
+            printf("Nama tidak boleh kosong!\n");
+            goto konfirmasiNama1;
+        }
         while((c = getchar()) != '\n' && c != EOF);
         printf("%s Apakah nama yang diinput sudah benar? (y/n) ", newName);
         char konfirmasi;
@@ -364,8 +372,12 @@ void changeName(int idx){
             goto konfirmasiNama1;
         }
     strcpy(Bookings[idx].passangerName, newName);
+    //save data setelah di ubah 
+    saveData();
     return;
 }
+
+//ngubah seat 
 void changeSeat(int idx){
     int c;
     availableSeatTrain(findTrain(Bookings[idx].trainId));
