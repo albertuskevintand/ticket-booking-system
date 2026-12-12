@@ -1,3 +1,14 @@
+/*
+
+INI ADALAH CATATAN UNTUK BEBERAPA LINE CODE YANG BERGUNA
+
+UNTUK MENGHILANGKAN BUFFER BISA PAKAI:
+    while((c = getchar()) != '\n' && c != EOF);//ini harus deklarasi int c jika blm ada!!
+
+Function clear(); untuk membersihkan terminal jangan di ubah!
+
+
+*/
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
@@ -415,12 +426,25 @@ void changeSeat(int idx){
 /* ===================== UPDATE BOOKING ===================== */
 void updateBooking(){
     /* TODO: ganti nama / pindah kursi / pindah kereta, lalu saveData() */
+    clear();
+    int c;
+    if(bookingCount == 0){
+        printf("Tidak ada booking\n");
+        printf("Tekan enter untuk kembali...");
+        getchar();
+        return;
+    }
     char kd[10];
-    printf("Masukan Kode Kereta: ");
+    printf("Masukan Kode Booking: ");
     scanf("%9s", kd);
     int idx = findBooking(kd);
-    int c;
     while((c = getchar()) != '\n' && c != EOF);
+    if(idx == -1){
+        printf("Kode Booking tidak ditemukan!\n");
+        printf("Tekan enter untuk kembali...");
+        getchar();
+        return;
+    }
     do{
         printf("1. Ganti nama penumpang\n");
         printf("2. Pindah Kursi\n");
@@ -432,6 +456,8 @@ void updateBooking(){
         while((c = getchar()) != '\n' && c != EOF);
         if(pil == 1){
             changeName(idx);
+        }else if(pil == 2){
+            changeSeat(idx);
         }
         if(pil == 0){
             break;
