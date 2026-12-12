@@ -1,13 +1,18 @@
 /*
-
-INI ADALAH CATATAN UNTUK BEBERAPA LINE CODE YANG BERGUNA
+MOHON BACA INI TERLEBIH DAHULU
+INI ADALAH CATATAN UNTUK BEBERAPA LINE CODE YANG BERGUNA:
 
 UNTUK MENGHILANGKAN BUFFER BISA PAKAI:
-    while((c = getchar()) != '\n' && c != EOF);//ini harus deklarasi int c jika blm ada!!
+    while((c = getchar()) != '\n' && c != EOF);//ini harus deklarasi int c jika blm ada!
 
-Function clear(); untuk membersihkan terminal jangan di ubah!
+Function clear(); untuk membersihkan terminal JANGAN DI UBAH!
 
-
+INGAT PAKAI COMPILER C99 KEATAS KARENA DI BAWAH C99 ADA ERROR!
+CARA COMPILE:
+WSL/LINUX:    
+    gcc -std=c99 -Wall -Wextra main.c -o main
+WINDOWS :
+    gcc -std=c99 -Wall -Wextra main.c -o main.exe
 */
 #include <stdio.h>
 #include <stdlib.h>
@@ -47,6 +52,7 @@ typedef struct kereta{
 
 typedef struct booking{
     char bookingCode[10];
+    char username [30];
     char passangerName[50];
     char trainId[10];
     int selectedRow;
@@ -301,7 +307,8 @@ void bookTicket (){
         b->selectedRow = row;                           
         b->selectedCol = col;
         b->passangerType = tipe;
-        b->totalPrice = total;                          
+        b->totalPrice = total;                 
+        strcpy(b->username, users[currentUser].username);    
         bookingCount++;
 
         k->seats[row][col] = true;                    
@@ -355,6 +362,9 @@ void viewBooking(){
     printf("---------+----------------------+--------+------\n");
 
     for(int i = 0; i < bookingCount; i++){
+        if(users[currentUser].role == 0 && strcmp(Bookings[i].username, users[currentUser].username) != 0){
+            continue;
+        }
         Booking b = Bookings[i];
         printf("%-8s | %-20.20s | %-6s | %d-%d\n",
                 b.bookingCode, b.passangerName, b.trainId,
@@ -425,10 +435,15 @@ void changeSeat(int idx){
 
 /* ===================== UPDATE BOOKING ===================== */
 void updateBooking(){
-    /* TODO: ganti nama / pindah kursi / pindah kereta, lalu saveData() */
     clear();
     int c;
-    if(bookingCount == 0){
+    int jumlah = 0;
+    for(int i = 0; i < bookingCount; i++){
+        if(users[currentUser].role == 1 || strcmp(Bookings[i].username, users[currentUser].username) == 0){
+            jumlah++;
+        }
+    }
+    if(jumlah == 0){
         printf("Tidak ada booking\n");
         printf("Tekan enter untuk kembali...");
         getchar();
@@ -439,7 +454,7 @@ void updateBooking(){
     scanf("%9s", kd);
     int idx = findBooking(kd);
     while((c = getchar()) != '\n' && c != EOF);
-    if(idx == -1){
+    if(idx == -1 || (users[currentUser].role == 0 && strcmp(Bookings[idx].username, users[currentUser].username) != 0)){
         printf("Kode Booking tidak ditemukan!\n");
         printf("Tekan enter untuk kembali...");
         getchar();
@@ -448,7 +463,6 @@ void updateBooking(){
     do{
         printf("1. Ganti nama penumpang\n");
         printf("2. Pindah Kursi\n");
-        printf("3. Pindah Kereta\n");
         printf("0. Exit\n");
         printf("Masukan Pilihan: ");
         int pil = -1;
@@ -500,7 +514,7 @@ void cancelBooking(){
     while((c = getchar()) != '\n' && c != EOF);
 
     int bIdx = findBooking(kd);
-    if(bIdx == -1){
+    if(bIdx == -1 || (users[currentUser].role == 0 && strcmp(Bookings[bIdx].username, users[currentUser].username) != 0)){
         printf("Kode booking '%s' tidak ditemukan!\n", kd);
         printf("Tekan Enter untuk kembali...");
         getchar();
