@@ -1,3 +1,19 @@
+/*
+MOHON BACA INI TERLEBIH DAHULU
+INI ADALAH CATATAN UNTUK BEBERAPA LINE CODE YANG BERGUNA:
+
+UNTUK MENGHILANGKAN BUFFER BISA PAKAI:
+    while((c = getchar()) != '\n' && c != EOF);//ini harus deklarasi int c jika blm ada!
+
+Function clear(); untuk membersihkan terminal JANGAN DI UBAH!
+
+INGAT PAKAI COMPILER C99 KEATAS KARENA DI BAWAH C99 ADA ERROR!
+CARA COMPILE:
+WSL/LINUX:    
+    gcc -std=c99 -Wall -Wextra main.c -o main
+WINDOWS :
+    gcc -std=c99 -Wall -Wextra main.c -o main.exe
+*/
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
@@ -36,6 +52,7 @@ typedef struct kereta{
 
 typedef struct booking{
     char bookingCode[10];
+    char username [30];
     char passangerName[50];
     char trainId[10];
     int selectedRow;
@@ -117,6 +134,7 @@ void login();
 void createAdmin();
 void menuUser();
 void menuAdmin();
+void saveData();
 
 
 
@@ -289,7 +307,8 @@ void bookTicket (){
         b->selectedRow = row;                           
         b->selectedCol = col;
         b->passangerType = tipe;
-        b->totalPrice = total;                          
+        b->totalPrice = total;                 
+        strcpy(b->username, users[currentUser].username);    
         bookingCount++;
 
         k->seats[row][col] = true;                    
@@ -322,6 +341,7 @@ int findBooking(const char *kode){
     }
     return -1;  
 }
+
 int findTrain(const char *id){
     for(int i = 0; i < trainCount; i++){
         if(strcmp(id, listKereta[i].trainId) == 0){
@@ -330,6 +350,7 @@ int findTrain(const char *id){
     }
     return -1;
 }
+
 void viewBooking(){
     int c;
     clear();
@@ -343,18 +364,28 @@ void viewBooking(){
     printf("---------+----------------------+--------+------\n");
 
     for(int i = 0; i < bookingCount; i++){
+        if(users[currentUser].role == 0 && strcmp(Bookings[i].username, users[currentUser].username) != 0){
+            continue;
+        }
         Booking b = Bookings[i];
         printf("%-8s | %-20.20s | %-6s | %d-%d\n",
                 b.bookingCode, b.passangerName, b.trainId,
                 b.selectedRow + 1, b.selectedCol + 1);
     }
 }
+
+//change Name buat update data nama booking
 void changeName(int idx){
  	int c;   
 	konfirmasiNama1:
         printf("Masukan Nama yang baru: ");
         char newName[50];
-        scanf("%49[^\n]", newName);
+        //bikin agar tidak langsung di enter 
+        if(scanf("%49[^\n]", newName) != 1){
+            while((c = getchar()) != '\n' && c != EOF);
+            printf("Nama tidak boleh kosong!\n");
+            goto konfirmasiNama1;
+        }
         while((c = getchar()) != '\n' && c != EOF);
         printf("%s Apakah nama yang diinput sudah benar? (y/n) ", newName);
         char konfirmasi;
@@ -364,11 +395,17 @@ void changeName(int idx){
             goto konfirmasiNama1;
         }
     strcpy(Bookings[idx].passangerName, newName);
+    //save data setelah di ubah 
+    saveData();
     return;
 }
+
+//ngubah seat 
 void changeSeat(int idx){
     int c;
-    availableSeatTrain(findTrain(Bookings[idx].trainId));
+    int t = findTrain(Bookings[idx].trainId);
+    Kereta *k = &listKereta[t];
+    availableSeatTrain(t);
     pilihTempatDuduk:
         printf("Masukan Baris tempat duduk yang baru: ");
         int row = -1;
@@ -381,7 +418,7 @@ void changeSeat(int idx){
         int ver =0;
         col--;
         row--;
-        if((ver = checkSeat(idx,row,col)) != 0){
+        if((ver = checkSeat(t,row,col)) != 0){
             if(ver == -1){
                 printf("Invalid seat\n");
             }
@@ -389,22 +426,45 @@ void changeSeat(int idx){
                 printf("Seat sudah terbooking, silahkan pilih yang lain\n");
             }
             goto pilihTempatDuduk;
+        }else{
+            k->seats[Bookings[idx].selectedRow][Bookings[idx].selectedCol] = false;
+            k->seats[row][col] = true;
+            Bookings[idx].selectedRow = row;
+            Bookings[idx].selectedCol = col;
+            saveData();
         }
-
 }
+
 /* ===================== UPDATE BOOKING ===================== */
 void updateBooking(){
-    /* TODO: ganti nama / pindah kursi / pindah kereta, lalu saveData() */
+    clear();
+    int c;
+    int jumlah = 0;
+    for(int i = 0; i < bookingCount; i++){
+        if(users[currentUser].role == 1 || strcmp(Bookings[i].username, users[currentUser].username) == 0){
+            jumlah++;
+        }
+    }
+    if(jumlah == 0){
+        printf("Tidak ada booking\n");
+        printf("Tekan enter untuk kembali...");
+        getchar();
+        return;
+    }
     char kd[10];
-    printf("Masukan Kode Kereta: ");
+    printf("Masukan Kode Booking: ");
     scanf("%9s", kd);
     int idx = findBooking(kd);
-    int c;
     while((c = getchar()) != '\n' && c != EOF);
+    if(idx == -1 || (users[currentUser].role == 0 && strcmp(Bookings[idx].username, users[currentUser].username) != 0)){
+        printf("Kode Booking tidak ditemukan!\n");
+        printf("Tekan enter untuk kembali...");
+        getchar();
+        return;
+    }
     do{
         printf("1. Ganti nama penumpang\n");
         printf("2. Pindah Kursi\n");
-        printf("3. Pindah Kereta\n");
         printf("0. Exit\n");
         printf("Masukan Pilihan: ");
         int pil = -1;
@@ -412,6 +472,8 @@ void updateBooking(){
         while((c = getchar()) != '\n' && c != EOF);
         if(pil == 1){
             changeName(idx);
+        }else if(pil == 2){
+            changeSeat(idx);
         }
         if(pil == 0){
             break;
@@ -433,7 +495,6 @@ void sortTrains(){
 
 /* ============ BATAL & CARI KERETA ============ */
 void cancelBooking(){
-    /* TODO: cari booking, hitung refund, kosongkan kursi, hapus dari array, saveData() */
     clear();
     int c;
     printf("==========================\n");
@@ -454,7 +515,7 @@ void cancelBooking(){
     while((c = getchar()) != '\n' && c != EOF);
 
     int bIdx = findBooking(kd);
-    if(bIdx == -1){
+    if(bIdx == -1 || (users[currentUser].role == 0 && strcmp(Bookings[bIdx].username, users[currentUser].username) != 0)){
         printf("Kode booking '%s' tidak ditemukan!\n", kd);
         printf("Tekan Enter untuk kembali...");
         getchar();
@@ -930,49 +991,3 @@ int main(){
 
     return 0;
 }
-
-//main
-//int main(void){
-//    int pil;
-//    int c;
-//    do{
-//        clear();
-//        printf("1. list train\n");
-//        printf("2. booking ticket\n");
-//        printf("3. Cancel ticket\n");
-//        printf("4. Search ticket\n");
-//        printf("0. exit\n");
-//        printf("Pilih: ");
-//        pil = -1;
-//        scanf("%d", &pil);
-//        while((c = getchar()) != '\n' && c != EOF);
-//        if(c == EOF) break;
-//
-//        switch(pil){
-//            case 1:
-//                showTrains();
-//                printf("\nTekan Enter untuk kembali ke menu...");
-//                getchar();
-//                break;
-//            case 2:
-//                bookTicket();
-//                break;
-//            case 3:
-//                cancelBooking();
-//                break;
-//             case 4:
-//                searchTrain();
-//                break;
-//            case 0:
-//                printf("Terima kasih!\n");
-//                break;
-//            default:
-//                printf("Invalid\n");
-//                printf("Tekan Enter untuk kembali ke menu...");
-//                getchar();
-//                break;
-//        }
-//    }while(pil != 0);
-//
-//    return 0;
-//}
