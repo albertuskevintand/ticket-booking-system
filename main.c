@@ -501,17 +501,214 @@ void updateBooking()
 /* ============ FILE PROCESSING & SORTING ============ */
 void loadData()
 {
-    /* TODO: baca bookings.txt ke Bookings[], set seats & availableseat */
+    // kosongkan semua kursi dulu
+    for (int i = 0; i < trainCount; i++)
+    {
+        for (int r = 0; r < SEAT_ROWS; r++)
+            for (int col = 0; col < SEAT_COLS; col++)
+                listKereta[i].seats[r][col] = false;
+        listKereta[i].availableseat = SEAT_ROWS * SEAT_COLS;
+    }
+    bookingCount = 0;
+
+    FILE *fp = fopen("bookings.txt", "r");
+    if (fp == NULL)
+    {
+        return; // file belum ada = belum ada booking
+    }
+
+    // format per baris: kode|nama|username|trainId|baris|kolom|tipe|total
+    char line[256];
+    while (bookingCount < 100 && fgets(line, sizeof line, fp) != NULL)
+    {
+        line[strcspn(line, "\r\n")] = '\0';
+
+        // pecah baris berdasarkan '|' (kolom kosong tetap dihitung)
+        char *field[8];
+        int n = 0;
+        char *p = line;
+        while (n < 8)
+        {
+            field[n++] = p;
+            p = strchr(p, '|');
+            if (p == NULL)
+                break;
+            *p++ = '\0';
+        }
+        if (n != 8 || p != NULL) // jumlah kolom harus tepat 8
+            continue;
+
+        Booking b;
+        memset(&b, 0, sizeof b);
+        snprintf(b.bookingCode, sizeof b.bookingCode, "%s", field[0]);
+        snprintf(b.passangerName, sizeof b.passangerName, "%s", field[1]);
+        snprintf(b.username, sizeof b.username, "%s", field[2]);
+        snprintf(b.trainId, sizeof b.trainId, "%s", field[3]);
+        b.selectedRow = atoi(field[4]);
+        b.selectedCol = atoi(field[5]);
+        b.passangerType = atoi(field[6]);
+        b.totalPrice = atoi(field[7]);
+
+        // lewati data rusak: kereta tidak ada, kursi tidak valid/dobel, kode dobel
+        int t = findTrain(b.trainId);
+        if (b.bookingCode[0] == '\0' || t == -1 ||
+            checkSeat(t, b.selectedRow, b.selectedCol) != 0 ||
+            findBooking(b.bookingCode) != -1)
+            continue;
+
+        listKereta[t].seats[b.selectedRow][b.selectedCol] = true;
+        listKereta[t].availableseat--;
+        Bookings[bookingCount++] = b;
+    }
+    fclose(fp);
 }
 void saveData()
 {
-    /* TODO : tulis ulang Bookings[] ke bookings.txt */
+    FILE *fp = fopen("bookings.txt", "w");
+    if (fp == NULL)
+    {
+        printf("Gagal menyimpan data ke bookings.txt!\n");
+        return;
+    }
+
+    for (int i = 0; i < bookingCount; i++)
+    {
+        Booking *b = &Bookings[i];
+
+        // '|' dipakai sebagai pemisah, jadi tidak boleh ada di dalam nama
+        char nama[50];
+        strcpy(nama, b->passangerName);
+        for (int j = 0; nama[j] != '\0'; j++)
+            if (nama[j] == '|')
+                nama[j] = '/';
+
+        fprintf(fp, "%s|%s|%s|%s|%d|%d|%d|%d\n",
+                b->bookingCode, nama, b->username, b->trainId,
+                b->selectedRow, b->selectedCol, b->passangerType, b->totalPrice);
+    }
+    fclose(fp);
 }
 void sortTrains()
 {
-    /* TODO: Bubble Sort salinan listKereta, lalu tampilkan */
+    clear();
+    printf("==========================\n");
+    printf("|     Urutkan Kereta     |\n");
+    printf("==========================\n");
+    printf("Berdasarkan harga termurah:\n");
+
+    // salin dulu supaya urutan asli listKereta tidak berubah
+    Kereta salinan[sizeof listKereta / sizeof listKereta[0]];
+    for (int i = 0; i < trainCount; i++)
+        salinan[i] = listKereta[i];
+
+    // Bubble Sort
+    for (int i = 0; i < trainCount - 1; i++)
+    {
+        int swapped = 0;
+        for (int j = 0; j < trainCount - 1 - i; j++)
+        {
+            if (salinan[j].price > salinan[j + 1].price)
+            {
+                Kereta temp = salinan[j];
+                salinan[j] = salinan[j + 1];
+                salinan[j + 1] = temp;
+                swapped = 1;
+            }
+        }
+        if (!swapped)
+            break; // sudah urut
+    }
+
+    printf("+----------+--------------------+---------------+--------------------+-----------+------------------+----------+------+\n");
+    printf("| %-8s | %-18s | %-13s | %-18s | %-9s | %-16s | %-8s | %-4s |\n",
+           "Train ID", "Nama Kereta", "Asal", "Tujuan", "Kelas", "Berangkat", "Harga", "Sisa");
+    printf("+----------+--------------------+---------------+--------------------+-----------+------------------+----------+------+\n");
+    for (int i = 0; i < trainCount; i++)
+    {
+        Kereta k = salinan[i];
+        printf("| %-8s | %-18.18s | %-13.13s | %-18.18s | %-9s | %-10s %-5s | Rp%6d | %4d |\n",
+               k.trainId, k.trainName, k.origin, k.destination,
+               k.trainclass, k.departDate, k.departureTime, k.price, k.availableseat);
+    }
+    printf("+----------+--------------------+---------------+--------------------+-----------+------------------+----------+------+\n");
+    printf("\nTekan Enter untuk kembali...");
+}
+/* ============ FILE USERS ============ */
+void saveUsers()
+{
+    FILE *fp = fopen("users.txt", "w");
+    if (fp == NULL)
+    {
+        printf("Gagal menyimpan data ke users.txt!\n");
+        return;
+    }
+
+    // format per baris: username|password|role
+    for (int i = 0; i < userCount; i++)
+    {
+        fprintf(fp, "%s|%s|%d\n", users[i].username, users[i].password, users[i].role);
+    }
+    fclose(fp);
 }
 
+void loadUsers()
+{
+    FILE *fp = fopen("users.txt", "r");
+    if (fp == NULL)
+    {
+        return; // file belum ada: pakai lima akun bawaan
+    }
+
+    User temp[100];
+    int count = 0;
+    char line[128];
+    while (count < 100 && fgets(line, sizeof line, fp) != NULL)
+    {
+        line[strcspn(line, "\r\n")] = '\0';
+
+        // username sampai '|' pertama, role setelah '|' terakhir, password di antaranya
+        char *p1 = strchr(line, '|');
+        char *p2 = strrchr(line, '|');
+        if (p1 == NULL || p1 == p2)
+            continue; // baris rusak: kurang dari 3 kolom
+        *p1 = '\0';
+        *p2 = '\0';
+        char *uname = line;
+        char *pass = p1 + 1;
+        char *role = p2 + 1;
+        toLowerStr(uname); // samakan dengan login yang memakai huruf kecil
+
+        if (strlen(uname) == 0 || strlen(uname) >= sizeof temp[0].username ||
+            strlen(pass) == 0 || strlen(pass) >= sizeof temp[0].password ||
+            (strcmp(role, "0") != 0 && strcmp(role, "1") != 0))
+            continue; // data tidak valid
+
+        // lewati username dobel
+        int dobel = 0;
+        for (int i = 0; i < count; i++)
+        {
+            if (strcmp(temp[i].username, uname) == 0)
+                dobel = 1;
+        }
+        if (dobel)
+            continue;
+
+        strcpy(temp[count].username, uname);
+        strcpy(temp[count].password, pass);
+        temp[count].role = role[0] - '0';
+        count++;
+    }
+    fclose(fp);
+
+    // kalau isi file kosong/rusak semua, tetap pakai akun bawaan
+    if (count == 0)
+        return;
+
+    for (int i = 0; i < count; i++)
+        users[i] = temp[i];
+    userCount = count;
+    sortUsers(); // wajib urut supaya binary search di findUser jalan
+}
 /* ============ BATAL & CARI KERETA ============ */
 void cancelBooking()
 {
