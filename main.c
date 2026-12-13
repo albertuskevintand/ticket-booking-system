@@ -187,21 +187,23 @@ void showTrains()
 
     printf("+----------+--------------------+---------------+--------------------+-----------+------------------+----------+------+\n");
 }
-//booking kereta
-void bookTicket (){
-    ulangInput:
-        //menampilkan list kereta
-        showTrains();
-        //booking system
-        printf("\n\n==========================\n");
-        printf("| %12s %26s\n", "Booking", "|");
-        printf("==========================\n");
-        printf("Masukan ID Kereta yang akan di booking: ");
-        char getId[10];
-        scanf("%9s", getId);
-        int c;
-        while((c = getchar()) != '\n' && c != EOF); //delete buffer
-        int idx= findTrain(getId);
+// booking kereta
+void bookTicket()
+{
+ulangInput:
+    // menampilkan list kereta
+    showTrains();
+    // booking system
+    printf("\n\n==========================\n");
+    printf("| %12s %26s\n", "Booking", "|");
+    printf("==========================\n");
+    printf("Masukan ID Kereta yang akan di booking: ");
+    char getId[10];
+    scanf("%9s", getId);
+    int c;
+    while ((c = getchar()) != '\n' && c != EOF)
+        ; // delete buffer
+    int idx = findTrain(getId);
 
     if (idx == -1)
     {
@@ -358,17 +360,24 @@ int findBooking(const char *kode)
     return -1;
 }
 
-int findTrain(const char *id){
+int findTrain(const char *id)
+{
     int low = 0;
     int high = trainCount - 1;
-    while(low <= high){
+    while (low <= high)
+    {
         int mid = (low + high) / 2;
         int hasil = strcmp(id, listKereta[mid].trainId);
-        if(hasil == 0){
+        if (hasil == 0)
+        {
             return mid;
-        } else if(hasil < 0){
+        }
+        else if (hasil < 0)
+        {
             high = mid - 1;
-        } else {
+        }
+        else
+        {
             low = mid + 1;
         }
     }
