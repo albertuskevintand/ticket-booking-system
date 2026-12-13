@@ -1128,4 +1128,3 @@ int main()
 
     return 0;
 }
-saya suka banget sama kamu
