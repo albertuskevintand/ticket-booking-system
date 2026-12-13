@@ -20,6 +20,10 @@ WINDOWS :
 #include <string.h>
 #include <math.h>
 
+
+/*
+                    KODE MAIN FEATURENYA (LOGIC)
+*/
 /* 1. VARIABEL */
 typedef struct user
 {
@@ -833,7 +837,7 @@ void cancelBooking()
         return;
     }
 
-    int refund = target.totalPrice;
+    int refund = target.totalPrice*0.9;
 
     int tIdx = findTrain(target.trainId);
     if (tIdx != -1)
@@ -857,8 +861,6 @@ void cancelBooking()
 }
 void searchTrain()
 {
-    /* TODO: cari kereta berdasarkan tujuan (linear search) */
-
     clear();
     int c;
     printf("==========================\n");
@@ -876,8 +878,7 @@ void searchTrain()
         getchar();
         return;
     }
-    while ((c = getchar()) != '\n' && c != EOF)
-        ;
+    while ((c = getchar()) != '\n' && c != EOF);
 
     int found = 0;
     printf("\nHasil pencarian untuk tujuan \"%s\":\n", tujuan);
@@ -886,11 +887,16 @@ void searchTrain()
            "Train ID", "Nama Kereta", "Asal", "Tujuan", "Kelas", "Berangkat", "Harga", "Sisa");
     printf("+----------+--------------------+---------------+--------------------+-----------+------------------+----------+------+\n");
 
+    char cari[50];
+    strcpy(cari, tujuan);
+    toLowerStr(cari);
     for (int i = 0; i < trainCount; i++)
     {
         Kereta k = listKereta[i];
-        if (strstr(k.destination, tujuan) != NULL)
-        {
+        char tujuanKereta[50];
+        strcpy(tujuanKereta, k.destination);
+        toLowerStr(tujuanKereta);
+        if (strstr(tujuanKereta, cari) != NULL){
             printf("| %-8s | %-18.18s | %-13.13s | %-18.18s | %-9s | %-10s %-5s | Rp%6d | %4d |\n",
                    k.trainId, k.trainName, k.origin, k.destination,
                    k.trainclass, k.departDate, k.departureTime, k.price, k.availableseat);
@@ -906,7 +912,7 @@ void searchTrain()
     }
     else
     {
-        printf("Kereta menuju %d ditemukan.\n", found);
+        printf("%d Kereta ditemukan.\n", found);
     }
 
     printf("\nTekan Enter untuk kembali ke menu...");
