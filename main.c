@@ -341,6 +341,7 @@ int findBooking(const char *kode){
     }
     return -1;  
 }
+
 int findTrain(const char *id){
     for(int i = 0; i < trainCount; i++){
         if(strcmp(id, listKereta[i].trainId) == 0){
@@ -349,6 +350,7 @@ int findTrain(const char *id){
     }
     return -1;
 }
+
 void viewBooking(){
     int c;
     clear();
@@ -493,7 +495,6 @@ void sortTrains(){
 
 /* ============ BATAL & CARI KERETA ============ */
 void cancelBooking(){
-    /* TODO: cari booking, hitung refund, kosongkan kursi, hapus dari array, saveData() */
     clear();
     int c;
     printf("==========================\n");
@@ -990,49 +991,3 @@ int main(){
 
     return 0;
 }
-
-//main
-//int main(void){
-//    int pil;
-//    int c;
-//    do{
-//        clear();
-//        printf("1. list train\n");
-//        printf("2. booking ticket\n");
-//        printf("3. Cancel ticket\n");
-//        printf("4. Search ticket\n");
-//        printf("0. exit\n");
-//        printf("Pilih: ");
-//        pil = -1;
-//        scanf("%d", &pil);
-//        while((c = getchar()) != '\n' && c != EOF);
-//        if(c == EOF) break;
-//
-//        switch(pil){
-//            case 1:
-//                showTrains();
-//                printf("\nTekan Enter untuk kembali ke menu...");
-//                getchar();
-//                break;
-//            case 2:
-//                bookTicket();
-//                break;
-//            case 3:
-//                cancelBooking();
-//                break;
-//             case 4:
-//                searchTrain();
-//                break;
-//            case 0:
-//                printf("Terima kasih!\n");
-//                break;
-//            default:
-//                printf("Invalid\n");
-//                printf("Tekan Enter untuk kembali ke menu...");
-//                getchar();
-//                break;
-//        }
-//    }while(pil != 0);
-//
-//    return 0;
-//}
