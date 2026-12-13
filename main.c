@@ -135,6 +135,7 @@ void createAdmin();
 void menuUser();
 void menuAdmin();
 void saveData();
+int findTrain(const char *id);
 
 
 
@@ -204,16 +205,7 @@ void bookTicket (){
         scanf("%9s", getId);
         int c;
         while((c = getchar()) != '\n' && c != EOF); //delete buffer
-        int idx= -1;
-        //linear search
-        for(int i =0; i < trainCount;i++){
-            int x = 0;
-            x = strcmp(getId, listKereta[i].trainId);
-            if(x != 0){
-                continue;
-            }
-            idx = i;
-        }
+        int idx= findTrain(getId);
 
         if(idx == -1){
             printf("ID Kereta tidak ditemukan !\n");
@@ -343,9 +335,17 @@ int findBooking(const char *kode){
 }
 
 int findTrain(const char *id){
-    for(int i = 0; i < trainCount; i++){
-        if(strcmp(id, listKereta[i].trainId) == 0){
-            return i;
+    int low = 0;
+    int high = trainCount - 1;
+    while(low <= high){
+        int mid = (low + high) / 2;
+        int hasil = strcmp(id, listKereta[mid].trainId);
+        if(hasil == 0){
+            return mid;
+        } else if(hasil < 0){
+            high = mid - 1;
+        } else {
+            low = mid + 1;
         }
     }
     return -1;
