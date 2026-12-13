@@ -323,6 +323,7 @@ tipePenumpang:
 
     k->seats[row][col] = true;
     k->availableseat--;
+    saveData();
 
     printf("\nBooking berhasil! Kode booking: %s\n", b->bookingCode);
     printf("Total bayar: Rp%d\n", total);
@@ -1074,6 +1075,7 @@ void menuAdmin()
 int main()
 {
     int pil, c;
+    loadData();
     do
     {
         clear();
