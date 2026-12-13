@@ -1,18 +1,18 @@
 /*
-MOHON BACA INI TERLEBIH DAHULU
-INI ADALAH CATATAN UNTUK BEBERAPA LINE CODE YANG BERGUNA:
+    Train Ticket Booking System
+    Final Project Algorithm & Programming LAB (COMP6360004)
+    BINUS University Malang
 
-UNTUK MENGHILANGKAN BUFFER BISA PAKAI:
-    while((c = getchar()) != '\n' && c != EOF);//ini harus deklarasi int c jika blm ada!
+    Anggota:
+    - Albertus Kevin Tandiono
+    - Rey ...
+    - Davina ...
 
-Function clear(); untuk membersihkan terminal JANGAN DI UBAH!
+    Cara compile (C99 ke atas):
+    WSL/Linux : gcc -std=c99 -Wall -Wextra main.c -o main
+    Windows   : gcc -std=c99 -Wall -Wextra main.c -o main.exe
 
-INGAT PAKAI COMPILER C99 KEATAS KARENA DI BAWAH C99 ADA ERROR!
-CARA COMPILE:
-WSL/LINUX:
-    gcc -std=c99 -Wall -Wextra main.c -o main
-WINDOWS :
-    gcc -std=c99 -Wall -Wextra main.c -o main.exe
+    File data: users.txt dan bookings.txt (dibuat otomatis jika belum ada)
 */
 #include <stdio.h>
 #include <stdlib.h>
@@ -20,10 +20,6 @@ WINDOWS :
 #include <string.h>
 #include <math.h>
 
-
-/*
-                    KODE MAIN FEATURENYA (LOGIC)
-*/
 /* 1. VARIABEL */
 typedef struct user
 {
@@ -201,12 +197,14 @@ ulangInput:
     printf("\n\n==========================\n");
     printf("| %12s %26s\n", "Booking", "|");
     printf("==========================\n");
-    printf("Masukan ID Kereta yang akan di booking: ");
+    printf("Masukan ID Kereta yang akan di booking (ketik 0 untuk keluar): ");
     char getId[10];
     scanf("%9s", getId);
     int c;
-    while ((c = getchar()) != '\n' && c != EOF)
-        ; // delete buffer
+    while ((c = getchar()) != '\n' && c != EOF); // delete buffer
+    if(strcmp(getId,"0")==0){
+        return;
+    }
     int idx = findTrain(getId);
 
     if (idx == -1)
@@ -217,6 +215,13 @@ ulangInput:
         goto ulangInput;
     }
     Kereta *k = &listKereta[idx];
+    if(k->availableseat==0){
+        printf("Kereta %s sudah penuh, silahkan pilih kereta lain.\n", k->trainName);
+        printf("Tekan Enter untuk kembali...");
+        getchar();
+        goto ulangInput;
+
+    }
     printf("Kereta yang dipilih : %s - %s\n", k->trainId, k->trainName);
 
     char konfirmasi;
